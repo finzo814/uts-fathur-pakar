@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hasil Diagnosa — Sistem Pakar AC</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body onload="tampilkanHasil()">
+  <nav class="navbar">
+    <div class="brand">Sistem Pakar AC</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="diagnosa.html">Diagnosa</a></li>
+      <li><a href="tentang.html">Tentang Saya</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h2>Hasil Diagnosa</h2>
+    <p><strong>Gejala yang Anda pilih:</strong></p>
+    <p id="gejala"></p>
+
+    <h3>Analisis Sistem:</h3>
+    <pre id="hasil"></pre>
+
+    <a href="diagnosa.html" class="btn">Kembali ke Diagnosa</a>
+  </main>
+
+  <script>
+  function tampilkanHasil() {
+    document.getElementById('gejala').textContent = localStorage.getItem('gejalaTerpilih') || '-';
+    document.getElementById('hasil').textContent = localStorage.getItem('hasilDiagnosa') || 'Belum ada hasil.';
+  }
+  </script>
+</body>
+</html>
