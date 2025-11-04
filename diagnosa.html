@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diagnosa — Sistem Pakar AC (Detail)</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .container { max-width: 1000px; margin: 30px auto; padding: 20px; background: #fff; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+    .grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+    .card { background: #fafafa; padding: 16px; border-radius: 8px; border: 1px solid #eee; }
+    h2 { margin-top: 0; color: #0b5fff; }
+    .gejala-list label { display: block; margin: 6px 0; }
+    .btn { display: inline-block; padding: 10px 14px; border-radius: 8px; text-decoration: none; border: none; cursor: pointer; }
+    .btn-primary { background: #0b5fff; color: #fff; }
+    .btn-ghost { background: transparent; border: 1px solid #0b5fff; color: #0b5fff; }
+    #results { margin-top: 12px; }
+    .result-item { padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 6px solid #ccc; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .confidence { font-weight: bold; }
+    .urgency-high { color: #b22222; font-weight: 700; }
+    .urgency-medium { color: #e67e22; font-weight: 700; }
+    .urgency-low { color: #27ae60; font-weight: 700; }
+    .small { font-size: 0.9em; color: #555; }
+    .meta { font-size: 0.9em; color: #666; margin-top: 6px; }
+    .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    pre { background:#f6f8fb; padding:10px; border-radius:6px; overflow:auto; }
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Sistem Pakar AC</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="diagnosa.html" class="active">Diagnosa</a></li>
+      <li><a href="tentang.html">Tentang Saya</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h2>Diagnosa Kerusakan AC — Detail</h2>
+    <p class="small">Pilih semua gejala yang sesuai dengan kondisi AC Anda. Sistem akan menilai kemungkinan penyebab berdasarkan gejala yang dipilih.</p>
+
+    <div class="grid">
+      <!-- Kolom kiri: form gejala -->
+      <div>
+        <div class="card">
+          <h3>Pilih Gejala (Centang semua yang sesuai)</h3>
+          <div class="gejala-list">
+            <strong>Gejala Utama</strong>
+            <label><input type="checkbox" value="tidak_dingin"> AC tidak dingin / udara terasa hangat</label>
+            <label><input type="checkbox" value="tidak_menyala"> AC tidak menyala sama sekali</label>
+            <label><input type="checkbox" value="bocor_air"> Air bocor / tetesan dari indoor unit</label>
+            <label><input type="checkbox" value="berisik_bising"> Suara bising / dentuman dari unit</label>
+            <label><input type="checkbox" value="bau_busuk"> Bau tidak sedap / bau apek</label>
+            <label><input type="checkbox" value="indikator_berkedip"> Lampu indikator berkedip / error</label>
+
+            <hr>
+            <strong>Gejala Pendukung / Teknis</strong>
+            <label><input type="checkbox" value="es_menyelimuti"> Evaporator berlapis es</label>
+            <label><input type="checkbox" value="bunyi_klik"> Bunyi klik saat menyalakan</label>
+            <label><input type="checkbox" value="getaran_kuat"> Getaran atau getar kuat pada outdoor</label>
+            <label><input type="checkbox" value="kurang_aliran_udara"> Aliran udara lemah walau kipas menyala</label>
+            <label><input type="checkbox" value="bau_lemak"> Bau seperti bahan bakar / terbakar</label>
+            <label><input type="checkbox" value="freon_nyusut"> Freon cepat habis / tekanan turun</label>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" onclick="runDiagnosis()">Proses Diagnosa</button>
+            <button class="btn btn-ghost" onclick="resetForm()">Reset Pilihan</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>Informasi</h3>
+          <p class="small">Diagnosis bersifat simulasi. Untuk hasil pasti, selalu hubungi teknisi bersertifikat.</p>
+        </div>
+      </div>
+
+      <!-- Kolom kanan: hasil -->
+      <aside>
+        <div class="card">
+          <h3>Hasil Analisis</h3>
+          <div id="results">
+            <p class="small">Belum ada hasil. Klik <b>Proses Diagnosa</b> untuk memulai.</p>
+          </div>
+          <div class="meta">
+            <div id="summaryMeta"></div>
+            <div style="margin-top:8px;">
+              <button class="btn btn-primary" onclick="downloadResults()">Simpan Hasil (.txt)</button>
+              <button class="btn btn-ghost" onclick="clearResults()">Bersihkan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h3>Rekomendasi Cepat</h3>
+          <ol class="small">
+            <li>Untuk kebocoran/kehilangan freon: hentikan pemakaian dan hubungi teknisi.</li>
+            <li>Untuk bunyi keras/getaran: matikan AC dan jangan coba bongkar sendiri.</li>
+            <li>Untuk bau apek: bersihkan filter & evaporator, ventilasi ruangan.</li>
+            <li>Untuk masalah kelistrikan: matikan dari MCB & minta teknisi listrik.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+
+    <div style="margin-top:18px;" class="card">
+      <h3>Penjelasan Detail</h3>
+      <div id="explain" style="display:none;">
+        <pre id="logicText"></pre>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Sistem Pakar AC</p>
+  </footer>
+
+  <script>
+    // Basis pengetahuan (Knowledge Base)
+    const KB = [
+      { id: 'kompresor_rusak', title: 'Kompresor Rusak', required: ['tidak_dingin','berisik_bising'], supporting: ['getaran_kuat','bunyi_klik','freon_nyusut'], description: 'Kompresor aus atau terbakar menyebabkan pendinginan berhenti.', components: ['Kompresor','Relay start','MCU kontrol'], recommendation: 'Matikan AC dan hubungi teknisi untuk pemeriksaan kompresor.', urgency: 'high' },
+      { id: 'freon_bocor', title: 'Kebocoran / Freon Habis', required: ['tidak_dingin','bocor_air'], supporting: ['freon_nyusut','es_menyelimuti'], description: 'Kehilangan refrigerant menyebabkan pendinginan menurun.', components: ['Pipa','Sambungan','Evaporator coil'], recommendation: 'Periksa sumber kebocoran dan isi ulang freon oleh teknisi.', urgency: 'high' },
+      { id: 'kapasitor_buruk', title: 'Kapasitor Rusak', required: ['tidak_menyala'], supporting: ['bunyi_klik'], description: 'Kapasitor lemah menyebabkan motor tidak bisa berputar.', components: ['Kapasitor motor'], recommendation: 'Ganti kapasitor sesuai spesifikasi.', urgency: 'medium' },
+      { id: 'filter_kotor', title: 'Filter / Evaporator Kotor', required: ['bau_busuk','kurang_aliran_udara'], supporting: ['tidak_dingin'], description: 'Debu menyumbat filter sehingga aliran udara menurun.', components: ['Filter udara','Evaporator coil'], recommendation: 'Bersihkan filter dan evaporator.', urgency: 'low' }
+    ];
+
+    function getSelectedSymptoms() {
+      return Array.from(document.querySelectorAll('.gejala-list input:checked')).map(cb => cb.value);
+    }
+
+    function evaluateRule(rule, selected) {
+      const requiredMatched = rule.required.filter(r => selected.includes(r)).length;
+      const supportingMatched = rule.supporting.filter(s => selected.includes(s)).length;
+      const requiredScore = rule.required.length ? requiredMatched / rule.required.length : 1;
+      const supportingScore = rule.supporting.length ? supportingMatched / rule.supporting.length : 0;
+      const confidence = Math.round((requiredScore * 0.7 + supportingScore * 0.3) * 100);
+      return { ...rule, confidence, requiredMatched, supportingMatched };
+    }
+
+    function runDiagnosis() {
+      const selected = getSelectedSymptoms();
+      const resultsDiv = document.getElementById('results');
+      if (selected.length === 0) {
+        resultsDiv.innerHTML = '<p class="small"><b>Pilih minimal 1 gejala untuk mulai.</b></p>';
+        return;
+      }
+      const results = KB.map(r => evaluateRule(r, selected)).filter(r => r.confidence >= 20).sort((a,b)=>b.confidence-a.confidence);
+      if (results.length === 0) {
+        resultsDiv.innerHTML = '<p class="small"><b>Tidak ada kecocokan signifikan.</b></p>';
+        return;
+      }
+      let html = results.map((r,i)=>`
+        <div class="result-item">
+          <h4>${i+1}. ${r.title} — <span class="confidence">${r.confidence}%</span></h4>
+          <p class="small">${r.description}</p>
+          <p class="small"><b>Komponen:</b> ${r.components.join(', ')}</p>
+          <p class="small"><b>Rekomendasi:</b> ${r.recommendation}</p>
+        </div>`).join('');
+      resultsDiv.innerHTML = html;
+    }
+
+    function resetForm() {
+      document.querySelectorAll('.gejala-list input').forEach(cb=>cb.checked=false);
+      document.getElementById('results').innerHTML='<p class="small">Belum ada hasil.</p>';
+    }
+
+    function clearResults() {
+      document.getElementById('results').innerHTML='<p class="small">Hasil dihapus.</p>';
+    }
+
+    function downloadResults() {
+      const data = document.getElementById('results').innerText;
+      const blob = new Blob([data], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'hasil_diagnosa_ac.txt'; a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
